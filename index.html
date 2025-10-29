@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Top Rated Movies - Netflix Style</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;600;700;800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0b0f;
+      --bg-soft: #121218;
+      --text: #f2f2f2;
+      --muted: #b3b3b3;
+      --accent: #e50914;
+      --card: #1a1b22;
+      --card-hover: #242633;
+      --chip: #222433;
+      --shadow: rgba(0,0,0,.5);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Pretendard", "Inter", system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: saturate(120%) blur(8px);
+      background: linear-gradient(180deg, rgba(11,11,15,0.9) 0%, rgba(11,11,15,0.6) 100%);
+      border-bottom: 1px solid rgba(255,255,255,.06);
+    }
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+    .brand .badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--accent);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 24px rgba(229,9,20,.35);
+      font-size: 14px;
+    }
+    .brand span { font-size: 18px; }
+
+    .spacer { flex: 1; }
+
+    .search {
+      display: flex;
+      align-items: center;
+      background: var(--chip);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 999px;
+      padding: 6px 12px;
+      gap: 8px;
+      color: var(--muted);
+      min-width: 180px;
+    }
+    .search input {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      width: 160px;
+    }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      min-height: 62vh;
+      display: grid;
+      align-items: end;
+      isolation: isolate;
+      overflow: hidden;
+      border-bottom: 1px solid rgba(255,255,255,.06);
+    }
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background-position: center;
+      background-size: cover;
+      filter: brightness(.65) saturate(1.1);
+      transform: scale(1.02);
+      z-index: -2;
+    }
+    .hero-gradient {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(11,11,15,.0) 10%, rgba(11,11,15,.65) 55%, rgba(11,11,15,1) 100%);
+      z-index: -1;
+    }
+    .hero-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 20px 36px;
+      display: grid;
+      gap: 14px;
+    }
+    .chip-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .chip {
+      background: rgba(255,255,255,.08);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,.12);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      letter-spacing: .2px;
+    }
+    .hero-title {
+      font-size: clamp(28px, 5vw, 48px);
+      line-height: 1.15;
+      font-weight: 800;
+      text-shadow: 0 6px 28px rgba(0,0,0,.55);
+    }
+    .hero-meta {
+      color: var(--muted);
+      font-size: 14px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .rating-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,255,255,.1);
+      border: 1px solid rgba(255,255,255,.14);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .hero-overview {
+      max-width: 760px;
+      color: #e8e8e8;
+      line-height: 1.6;
+    }
+    .cta-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: var(--accent);
+      color: white;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .12s ease, box-shadow .12s ease;
+      box-shadow: 0 10px 24px rgba(229,9,20,.25);
+    }
+    .btn:hover { transform: translateY(-1px); box-shadow: 0 12px 28px rgba(229,9,20,.28); }
+    .btn.secondary { background: rgba(255,255,255,.08); box-shadow: none; }
+
+    /* Rows */
+    .section {
+      max-width: 1200px;
+      margin: 18px auto 32px;
+      padding: 0 20px;
+    }
+    .section-title {
+      font-size: 20px;
+      font-weight: 800;
+      margin: 8px 0 12px;
+    }
+    .row {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(150px, 180px);
+      gap: 14px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      scroll-snap-type: x proximity;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: var(--radius);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform .15s ease, box-shadow .2s ease, background .2s ease;
+      position: relative;
+      scroll-snap-align: start;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 18px 40px rgba(0,0,0,.45);
+      background: var(--card-hover);
+    }
+    .poster {
+      width: 100%;
+      aspect-ratio: 2/3;
+      object-fit: cover;
+      display: block;
+      background: #0f1016;
+    }
+    .card-body { padding: 10px 10px 12px; }
+    .title { font-weight: 700; font-size: 14px; line-height: 1.35; }
+    .sub { color: var(--muted); font-size: 12px; margin-top: 4px; }
+
+    .card .vote {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(0,0,0,.55);
+      color: #fff;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid rgba(255,255,255,.15);
+    }
+
+    .load-more-wrap { display: flex; justify-content: center; margin-top: 16px; }
+    .load-more {
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.12);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    /* Footer */
+    .footer {
+      color: var(--muted);
+      text-align: center;
+      padding: 28px 16px 40px;
+      border-top: 1px solid rgba(255,255,255,.06);
+      background: linear-gradient(0deg, rgba(255,255,255,.03), rgba(255,255,255,0));
+    }
+
+    @media (max-width: 640px) {
+      .hero-overview { max-width: 100%; }
+      .row { grid-auto-columns: 58%; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand" onclick="window.scrollTo({top:0,behavior:'smooth'})" style="cursor:pointer">
+        <div class="badge">N</div>
+        <span>Top Rated Picks</span>
+      </div>
+      <div class="spacer"></div>
+      <div class="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="1.5"/></svg>
+        <input id="searchInput" placeholder="제목 검색" aria-label="영화 검색" />
+      </div>
+    </div>
+  </header>
+
+  <section class="hero" id="hero">
+    <div class="hero-bg" id="heroBg"></div>
+    <div class="hero-gradient"></div>
+    <div class="hero-inner">
+      <div class="chip-row">
+        <span class="chip">Top Rated</span>
+        <span class="chip" id="heroGenres">장르 로딩중…</span>
+      </div>
+      <div class="hero-title" id="heroTitle">로딩중…</div>
+      <div class="hero-meta">
+        <div class="rating-badge" id="heroVote">★ 0.0</div>
+        <div id="heroYear">연도</div>
+        <div id="heroCount">투표수</div>
+      </div>
+      <div class="hero-overview" id="heroOverview">가장 평점이 좋은 영화를 불러오고 있어요…</div>
+      <div class="cta-row">
+        <button class="btn" id="heroWatch">자세히 보기</button>
+        <button class="btn secondary" id="heroMore">다른 작품 보기</button>
+      </div>
+    </div>
+  </section>
+
+  <main class="section">
+    <div class="section-title">Top Rated Movies</div>
+    <div class="row" id="moviesRow" aria-live="polite"></div>
+    <div class="load-more-wrap">
+      <button class="load-more" id="loadMoreBtn">더 불러오기</button>
+    </div>
+  </main>
+
+  <footer class="footer">
+    데이터 제공: TMDB. 디자인 영감: Netflix 스타일.
+  </footer>
+
+  <script>
+    const API_KEY = "524bf9ebe35a733bd63efcef4ccb94b0"; // Provided by user
+    const BASE_URL = "https://api.themoviedb.org/3";
+    const IMAGE_BASE = "https://image.tmdb.org/t/p/";
+    const POSTER_SIZE = "w500";
+    const BACKDROP_SIZE = "w1280";
+
+    const state = {
+      page: 1,
+      totalPages: 1,
+      results: [],
+      genres: new Map(),
+      filteredResults: [],
+      currentHeroIndex: 0,
+      heroTimer: null,
+      rowAutoScrolling: false,
+      rowStop: false,
+    };
+
+    const els = {
+      heroBg: document.getElementById("heroBg"),
+      heroTitle: document.getElementById("heroTitle"),
+      heroOverview: document.getElementById("heroOverview"),
+      heroVote: document.getElementById("heroVote"),
+      heroYear: document.getElementById("heroYear"),
+      heroCount: document.getElementById("heroCount"),
+      heroWatch: document.getElementById("heroWatch"),
+      heroMore: document.getElementById("heroMore"),
+      moviesRow: document.getElementById("moviesRow"),
+      loadMoreBtn: document.getElementById("loadMoreBtn"),
+      searchInput: document.getElementById("searchInput"),
+      heroGenres: document.getElementById("heroGenres"),
+    };
+
+    function buildImageUrl(path, size) {
+      if (!path) return "";
+      return IMAGE_BASE + size + path;
+    }
+
+    async function fetchJson(url) {
+      const res = await fetch(url);
+      if (!res.ok) {
+        throw new Error("API Error: " + res.status);
+      }
+      return await res.json();
+    }
+
+    async function loadGenres() {
+      try {
+        const data = await fetchJson(`${BASE_URL}/genre/movie/list?api_key=${API_KEY}&language=ko-KR`);
+        for (const g of data.genres || []) {
+          state.genres.set(g.id, g.name);
+        }
+      } catch (e) {
+        console.warn("장르 로드 실패", e);
+      }
+    }
+
+    function sortByVote(results) {
+      return [...results].sort((a, b) => {
+        if (b.vote_average === a.vote_average) {
+          return (b.vote_count || 0) - (a.vote_count || 0);
+        }
+        return b.vote_average - a.vote_average;
+      });
+    }
+
+    function formatYear(dateStr) {
+      return (dateStr || "").split("-")[0] || "-";
+    }
+
+    function formatVote(v) {
+      return (Math.round((v || 0) * 10) / 10).toFixed(1);
+    }
+
+    function getGenresText(genreIds) {
+      if (!genreIds || !genreIds.length) return "장르 없음";
+      return genreIds.map(id => state.genres.get(id)).filter(Boolean).slice(0, 3).join(" · ") || "장르 없음";
+    }
+
+    function openTmdb(movieId) {
+      window.open(`https://www.themoviedb.org/movie/${movieId}?language=ko`, "_blank");
+    }
+
+    function setHero(movie) {
+      const bg = movie.backdrop_path || movie.poster_path;
+      els.heroBg.style.backgroundImage = bg ? `url('${buildImageUrl(bg, BACKDROP_SIZE)}')` : "none";
+      els.heroTitle.textContent = movie.title || movie.name || "제목 없음";
+      els.heroOverview.textContent = movie.overview || "설명이 제공되지 않았습니다.";
+      els.heroVote.textContent = `★ ${formatVote(movie.vote_average)} / 10`;
+      els.heroYear.textContent = formatYear(movie.release_date || movie.first_air_date);
+      els.heroCount.textContent = (movie.vote_count || 0) + "명 평가";
+      els.heroGenres.textContent = getGenresText(movie.genre_ids);
+      els.heroWatch.onclick = () => openTmdb(movie.id);
+      els.heroMore.onclick = () => document.getElementById("moviesRow").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function createCard(movie) {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.title = `${movie.title}\n평점 ${formatVote(movie.vote_average)}`;
+      card.onclick = () => openTmdb(movie.id);
+
+      const img = document.createElement("img");
+      img.className = "poster";
+      img.loading = "lazy";
+      img.alt = movie.title || "poster";
+      img.src = buildImageUrl(movie.poster_path || movie.backdrop_path, POSTER_SIZE) || "";
+
+      const vote = document.createElement("div");
+      vote.className = "vote";
+      vote.textContent = `★ ${formatVote(movie.vote_average)}`;
+
+      const body = document.createElement("div");
+      body.className = "card-body";
+
+      const title = document.createElement("div");
+      title.className = "title";
+      title.textContent = movie.title || movie.name || "제목 없음";
+
+      const sub = document.createElement("div");
+      sub.className = "sub";
+      sub.textContent = `${formatYear(movie.release_date)} · ${getGenresText(movie.genre_ids)}`;
+
+      body.appendChild(title);
+      body.appendChild(sub);
+      card.appendChild(img);
+      card.appendChild(vote);
+      card.appendChild(body);
+      return card;
+    }
+
+    function renderList(list, append = false) {
+      const container = els.moviesRow;
+      if (!append) container.innerHTML = "";
+      for (const m of list) {
+        container.appendChild(createCard(m));
+      }
+    }
+
+    async function loadPage(page = 1) {
+      const url = `${BASE_URL}/movie/top_rated?api_key=${API_KEY}&language=ko-KR&page=${page}`;
+      const data = await fetchJson(url);
+      state.page = data.page;
+      state.totalPages = data.total_pages;
+      const batch = data.results || [];
+      state.results = state.results.concat(batch);
+      const sorted = sortByVote(state.results);
+      state.filteredResults = applySearchFilter(sorted);
+      if (page === 1 && state.filteredResults.length) {
+        setHero(state.filteredResults[0]);
+      }
+      renderList(state.filteredResults.slice(1), page > 1);
+      updateLoadMoreVisibility();
+    }
+
+    function updateLoadMoreVisibility() {
+      els.loadMoreBtn.style.display = state.page < state.totalPages ? "inline-flex" : "none";
+    }
+
+    function applySearchFilter(list) {
+      const q = (els.searchInput.value || "").trim().toLowerCase();
+      if (!q) return list;
+      return list.filter(m => (m.title || "").toLowerCase().includes(q));
+    }
+
+    function onSearchInput() {
+      state.filteredResults = applySearchFilter(sortByVote(state.results));
+      const [top, ...rest] = state.filteredResults;
+      if (top) setHero(top);
+      renderList(rest, false);
+      // Pause autoplay while searching, resume when cleared
+      if ((els.searchInput.value || "").trim()) {
+        stopHeroAutoplay();
+        stopRowAutoScroll();
+      } else {
+        startHeroAutoplay();
+        startRowAutoScroll();
+      }
+    }
+
+    function initEvents() {
+      els.loadMoreBtn.addEventListener("click", async () => {
+        if (state.page < state.totalPages) {
+          await loadPage(state.page + 1);
+        }
+      });
+      els.searchInput.addEventListener("input", onSearchInput);
+
+      // Pause when user hovers the hero or the row
+      const hero = document.getElementById("hero");
+      hero.addEventListener("mouseenter", stopHeroAutoplay);
+      hero.addEventListener("mouseleave", startHeroAutoplay);
+
+      els.moviesRow.addEventListener("mouseenter", stopRowAutoScroll);
+      els.moviesRow.addEventListener("mouseleave", startRowAutoScroll);
+      // If user manually scrolls, temporarily stop auto
+      let manualScrollTimeout;
+      els.moviesRow.addEventListener("scroll", () => {
+        stopRowAutoScroll();
+        clearTimeout(manualScrollTimeout);
+        manualScrollTimeout = setTimeout(() => startRowAutoScroll(), 1200);
+      }, { passive: true });
+    }
+
+    async function bootstrap() {
+      try {
+        initEvents();
+        await loadGenres();
+        await loadPage(1);
+        startHeroAutoplay();
+        startRowAutoScroll();
+      } catch (e) {
+        console.error(e);
+        els.heroTitle.textContent = "로딩 실패";
+        els.heroOverview.textContent = "네트워크 상태를 확인한 뒤 새로고침 해주세요.";
+      }
+    }
+
+    bootstrap();
+
+    // ===== Autoplay: Hero rotation =====
+    function startHeroAutoplay() {
+      if ((els.searchInput.value || "").trim()) return; // don't autoplay while searching
+      stopHeroAutoplay();
+      state.heroTimer = setInterval(() => {
+        if (!state.filteredResults.length) return;
+        state.currentHeroIndex = (state.currentHeroIndex + 1) % Math.min(state.filteredResults.length, 12);
+        setHero(state.filteredResults[state.currentHeroIndex]);
+      }, 6000);
+    }
+    function stopHeroAutoplay() {
+      if (state.heroTimer) {
+        clearInterval(state.heroTimer);
+        state.heroTimer = null;
+      }
+    }
+
+    // ===== Autoplay: Row continuous scroll =====
+    let rowRAF;
+    function startRowAutoScroll() {
+      if ((els.searchInput.value || "").trim()) return; // don't autoplay while searching
+      if (state.rowAutoScrolling) return;
+      state.rowAutoScrolling = true;
+      const speed = 0.6; // pixels per frame
+      const step = () => {
+        if (!state.rowAutoScrolling) return;
+        const row = els.moviesRow;
+        // If near end, loop to start smoothly
+        if (row.scrollLeft + row.clientWidth + 2 >= row.scrollWidth) {
+          row.scrollTo({ left: 0, behavior: "auto" });
+        } else {
+          row.scrollLeft += speed;
+        }
+        rowRAF = requestAnimationFrame(step);
+      };
+      rowRAF = requestAnimationFrame(step);
+    }
+    function stopRowAutoScroll() {
+      state.rowAutoScrolling = false;
+      if (rowRAF) cancelAnimationFrame(rowRAF);
+    }
+  </script>
+</body>
+</html>
+
+
